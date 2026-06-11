@@ -1,0 +1,17 @@
+# Large/generated directories
+BACKUP/
+wp-content/
+db_import/
+
+# Binary assets (images, PDFs)
+import/chesterfield_images/
+import/*/images/
+import/*/downloads/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Python cache
+__pycache__/
+*.pyc

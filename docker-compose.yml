@@ -1,0 +1,49 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: mintfloors_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: mint_prod
+      MYSQL_USER: mintfloors
+      MYSQL_PASSWORD: mintfloors
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db_import:/docker-entrypoint-initdb.d
+    ports:
+      - "3308:3306"
+
+  wordpress:
+    image: wordpress:php8.2-apache
+    container_name: mintfloors_wp
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: mint_prod
+      WORDPRESS_DB_USER: mintfloors
+      WORDPRESS_DB_PASSWORD: mintfloors
+      WORDPRESS_TABLE_PREFIX: rmg_
+    volumes:
+      - ./wp-content:/var/www/html/wp-content
+      - ./php-custom.ini:/usr/local/etc/php/conf.d/custom.ini
+    ports:
+      - "8084:80"
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: mintfloors_pma
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8085:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: mintfloors
+      PMA_PASSWORD: mintfloors
+
+volumes:
+  db_data:
